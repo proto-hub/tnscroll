@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The TN Scroll — Post Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg: #efece6;
+      --panel: #ffffff;
+      --ink: #141414;
+      --muted: #66625c;
+      --border: #ddd7cc;
+      --accent: #8b261d;
+      --accent-hover: #701d16;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+
+    header.topbar {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1.5px solid var(--ink);
+      display: grid;
+      place-items: center;
+      font-family: "Playfair Display", Georgia, serif;
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-title {
+      font-family: "Playfair Display", Georgia, serif;
+      font-weight: 700;
+      font-size: 19px;
+      letter-spacing: 0.02em;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* 5-Tab Format Bar */
+    nav.format-tabs-bar {
+      background: #f7f4ee;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+    }
+
+    .format-tab {
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.15s;
+    }
+
+    .format-tab:hover {
+      border-color: var(--ink);
+      color: var(--ink);
+    }
+
+    .format-tab.active {
+      background: var(--ink);
+      color: #ffffff;
+      border-color: var(--ink);
+    }
+
+    .tab-tag {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(139, 38, 29, 0.12);
+      color: var(--accent);
+    }
+
+    .format-tab.active .tab-tag {
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+    }
+
+    main.workspace {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px;
+      display: grid;
+      grid-template-columns: minmax(320px, 460px) 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      main.workspace {
+        grid-template-columns: 1fr;
+        padding: 16px;
+      }
+      nav.format-tabs-bar {
+        padding: 10px 16px;
+      }
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 2px 10px rgba(20, 20, 20, 0.04);
+    }
+
+    .section-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 0 0 12px 0;
+    }
+
+    .field {
+      margin-bottom: 16px;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    label span.hint {
+      font-weight: 400;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    input[type="text"],
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--ink);
+      background: #fcfbf9;
+      transition: border-color 0.15s;
+    }
+
+    input[type="text"]:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--ink);
+      background: #ffffff;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 76px;
+      line-height: 1.45;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #f4f1ea;
+      padding: 4px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .segmented button {
+      border: none;
+      background: transparent;
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .segmented button.active {
+      background: var(--panel);
+      color: var(--ink);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: #faf8f4;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      padding: 4px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+
+    .chip:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .dropzone {
+      border: 1.5px dashed #bfb7a8;
+      border-radius: 10px;
+      padding: 16px;
+      text-align: center;
+      background: #faf8f4;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .dropzone:hover,
+    .dropzone.dragover {
+      border-color: var(--accent);
+      background: #f6f1eb;
+    }
+
+    .dropzone p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .dropzone strong {
+      color: var(--ink);
+    }
+
+    .photo-controls {
+      margin-top: 10px;
+      padding: 12px;
+      background: #faf8f4;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .slider-row {
+      display: grid;
+      grid-template-columns: 74px 1fr 40px;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .slider-row input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--panel);
+      color: var(--ink);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: #f5f2eb;
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+
+    .preview-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .canvas-frame {
+      width: 100%;
+      max-width: 480px;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 14px 36px rgba(20, 20, 20, 0.14);
+      border: 1px solid var(--border);
+      background: #f5f1e8;
+    }
+
+    canvas#cardCanvas {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .preview-meta {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">TN</div>
+      <div>
+        <div class="brand-title">THE TN SCROLL</div>
+        <div class="brand-sub">Post Studio &bull; 1080 &times; 1350 (Instagram 4:5)</div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button type="button" id="resetBtn" class="btn btn-secondary">Reset</button>
+      <button type="button" id="downloadBtn" class="btn btn-primary">Download PNG (1080&times;1350)</button>
+    </div>
+  </header>
+
+  <nav class="format-tabs-bar" aria-label="Post Templates">
+    <button type="button" class="format-tab active" data-format="photo-classic">
+      <span class="tab-tag">Photo 1</span> Classic Card
+    </button>
+    <button type="button" class="format-tab" data-format="photo-overlay">
+      <span class="tab-tag">Photo 2</span> Full-Bleed Overlay
+    </button>
+    <button type="button" class="format-tab" data-format="text-editorial">
+      <span class="tab-tag">Text 1</span> Editorial Brief
+    </button>
+    <button type="button" class="format-tab" data-format="text-stat">
+      <span class="tab-tag">Text 2</span> Key Stat
+    </button>
+    <button type="button" class="format-tab" data-format="text-breaking">
+      <span class="tab-tag">Text 3</span> Breaking Alert
+    </button>
+  </nav>
+
+  <main class="workspace">
+    <section class="panel" aria-label="Post Editor">
+      <h2 class="section-title">Appearance</h2>
+
+      <div class="field">
+        <label>Color Theme</label>
+        <div class="segmented" role="group" aria-label="Color Theme">
+          <button type="button" class="active" data-theme="ivory">Warm Ivory</button>
+          <button type="button" data-theme="ink">Midnight Ink</button>
+        </div>
+      </div>
+
+      <div class="field" id="photoSection">
+        <label>
+          Story Photo
+          <span class="hint">JPG, PNG, WebP</span>
+        </label>
+        <div class="dropzone" id="dropzone">
+          <p><strong>Click to upload</strong> or drag &amp; drop an image</p>
+          <input type="file" id="photoInput" accept="image/*" class="hidden" />
+        </div>
+        <div class="photo-controls hidden" id="photoControls">
+          <div class="slider-row">
+            <span>Zoom</span>
+            <input type="range" id="zoomRange" min="1" max="2.5" step="0.02" value="1" />
+            <span id="zoomVal">1.0x</span>
+          </div>
+          <div class="slider-row">
+            <span>Horizontal</span>
+            <input type="range" id="panXRange" min="-100" max="100" step="1" value="0" />
+            <span id="panXVal">0%</span>
+          </div>
+          <div class="slider-row">
+            <span>Vertical</span>
+            <input type="range" id="panYRange" min="-100" max="100" step="1" value="0" />
+            <span id="panYVal">0%</span>
+          </div>
+          <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 2px;">
+            <button type="button" id="centerPhotoBtn" class="btn btn-secondary btn-sm">Center</button>
+            <button type="button" id="clearPhotoBtn" class="btn btn-secondary btn-sm">Remove Photo</button>
+          </div>
+        </div>
+      </div>
+
+      <hr style="border: none; border-top: 1px solid var(--border); margin: 18px 0;" />
+      <h2 class="section-title">Content</h2>
+
+      <div class="field">
+        <label for="categoryInput">Category Tag</label>
+        <input type="text" id="categoryInput" value="TAMIL NADU • UPDATE" />
+        <div class="chips">
+          <button type="button" class="chip" data-cat="TAMIL NADU • UPDATE">TN UPDATE</button>
+          <button type="button" class="chip" data-cat="CHENNAI • BRIEF">CHENNAI</button>
+          <button type="button" class="chip" data-cat="TN • CULTURE">CULTURE</button>
+          <button type="button" class="chip" data-cat="WORLD • BRIEF">WORLD</button>
+          <button type="button" class="chip" data-cat="BREAKING">BREAKING</button>
+        </div>
+      </div>
+
+      <div class="field hidden" id="statSection">
+        <label for="statInput">
+          Key Stat / Big Highlight
+          <span class="hint">e.g. ₹2,400 Cr, 14 Districts, 94.5%</span>
+        </label>
+        <input type="text" id="statInput" value="45.4 KM" />
+      </div>
+
+      <div class="field">
+        <label for="headlineInput">
+          Headline
+          <span class="hint" id="headlineSizeLabel">Size: 72px</span>
+        </label>
+        <textarea id="headlineInput" rows="2">Chennai Metro Phase 2 Opens New Corridor Trial Runs</textarea>
+        <div class="slider-row" style="margin-top: 8px; grid-template-columns: 74px 1fr 40px;">
+          <span>Font Size</span>
+          <input type="range" id="headlineSizeRange" min="44" max="96" step="2" value="72" />
+          <span id="headlineSizeVal">72</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="summaryInput">
+          Short Summary
+          <span class="hint">1–3 concise lines</span>
+        </label>
+        <textarea id="summaryInput" rows="3">Key stations along the stretch begin testing this week ahead of public operations.</textarea>
+      </div>
+
+      <div class="field">
+        <label for="footerRightInput">Bottom Right Date / Label</label>
+        <input type="text" id="footerRightInput" />
+        <div class="chips">
+          <button type="button" class="chip" id="todayChip">TODAY'S DATE</button>
+          <button type="button" class="chip" data-footer="SWIPE →">SWIPE →</button>
+          <button type="button" class="chip" data-footer="DAILY BRIEF">DAILY BRIEF</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="preview-stage" aria-label="Live Preview">
+      <div class="canvas-frame">
+        <canvas id="cardCanvas" width="1080" height="1350"></canvas>
+      </div>
+      <div class="preview-meta">
+        Exact 1080 &times; 1350 px output &bull; Draft auto-saves in your browser
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const CANVAS_W = 1080;
+    const CANVAS_H = 1350;
+    const STORAGE_KEY = "thetnscroll_studio_v3";
+
+    function formatToday() {
+      return new Date()
+        .toLocaleDateString("en-IN", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric"
+        })
+        .toUpperCase();
+    }
+
+    const THEMES = {
+      ivory: {
+        bg: "#F5F1E8",
+        cardBg: "#ECE6D9",
+        ink: "#141414",
+        muted: "#4A4741",
+        rule: "#141414",
+        softRule: "#D5CEC0",
+        accent: "#8B261D",
+        placeholderBg: "#E3DDD1",
+        placeholderText: "#7B7468"
+      },
+      ink: {
+        bg: "#141619",
+        cardBg: "#1D2025",
+        ink: "#F5F1E8",
+        muted: "#C4BEB3",
+        rule: "#3A3D42",
+        softRule: "#2B2E33",
+        accent: "#D96B52",
+        placeholderBg: "#202328",
+        placeholderText: "#7D828A"
+      }
+    };
+
+    const DEFAULT_STATE = {
+      format: "photo-classic",
+      theme: "ivory",
+      category: "TAMIL NADU • UPDATE",
+      statValue: "45.4 KM",
+      headline: "Chennai Metro Phase 2 Opens New Corridor Trial Runs",
+      headlineSize: 72,
+      summary: "Key stations along the stretch begin testing this week ahead of public operations.",
+      footerRight: formatToday(),
+      zoom: 1,
+      panX: 0,
+      panY: 0
+    };
+
+    let state = { ...DEFAULT_STATE };
+    let uploadedImage = null;
+
+    const canvas = document.getElementById("cardCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const formatTabs = document.querySelectorAll(".format-tab");
+    const themeBtns = document.querySelectorAll("[data-theme]");
+    const photoSection = document.getElementById("photoSection");
+    const statSection = document.getElementById("statSection");
+    const statInput = document.getElementById("statInput");
+    const dropzone = document.getElementById("dropzone");
+    const photoInput = document.getElementById("photoInput");
+    const photoControls = document.getElementById("photoControls");
+    const zoomRange = document.getElementById("zoomRange");
+    const panXRange = document.getElementById("panXRange");
+    const panYRange = document.getElementById("panYRange");
+    const zoomVal = document.getElementById("zoomVal");
+    const panXVal = document.getElementById("panXVal");
+    const panYVal = document.getElementById("panYVal");
+    const centerPhotoBtn = document.getElementById("centerPhotoBtn");
+    const clearPhotoBtn = document.getElementById("clearPhotoBtn");
+
+    const categoryInput = document.getElementById("categoryInput");
+    const headlineInput = document.getElementById("headlineInput");
+    const headlineSizeRange = document.getElementById("headlineSizeRange");
+    const headlineSizeVal = document.getElementById("headlineSizeVal");
+    const headlineSizeLabel = document.getElementById("headlineSizeLabel");
+    const summaryInput = document.getElementById("summaryInput");
+    const footerRightInput = document.getElementById("footerRightInput");
+    const todayChip = document.getElementById("todayChip");
+    const resetBtn = document.getElementById("resetBtn");
+    const downloadBtn = document.getElementById("downloadBtn");
+
+    function isPhotoFormat(fmt) {
+      return fmt === "photo-classic" || fmt === "photo-overlay";
+    }
+
+    function loadSavedState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          state = { ...DEFAULT_STATE, ...JSON.parse(raw) };
+        }
+      } catch (_) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (_) {}
+    }
+
+    function syncControlsToState() {
+      formatTabs.forEach((tab) =>
+        tab.classList.toggle("active", tab.dataset.format === state.format)
+      );
+      themeBtns.forEach((btn) =>
+        btn.classList.toggle("active", btn.dataset.theme === state.theme)
+      );
+      photoSection.classList.toggle("hidden", !isPhotoFormat(state.format));
+      statSection.classList.toggle("hidden", state.format !== "text-stat");
+
+      categoryInput.value = state.category;
+      statInput.value = state.statValue;
+      headlineInput.value = state.headline;
+      headlineSizeRange.value = state.headlineSize;
+      headlineSizeVal.textContent = state.headlineSize;
+      headlineSizeLabel.textContent = `Size: ${state.headlineSize}px`;
+      summaryInput.value = state.summary;
+      footerRightInput.value = state.footerRight;
+      zoomRange.value = state.zoom;
+      panXRange.value = state.panX;
+      panYRange.value = state.panY;
+      zoomVal.textContent = `${Number(state.zoom).toFixed(1)}x`;
+      panXVal.textContent = `${state.panX}%`;
+      panYVal.textContent = `${state.panY}%`;
+    }
+
+    function wrapText(context, text, maxWidth) {
+      const paragraphs = (text || "").split("\n");
+      const lines = [];
+      for (const para of paragraphs) {
+        const words = para.trim().split(/\s+/).filter(Boolean);
+        if (words.length === 0) {
+          lines.push("");
+          continue;
+        }
+        let current = words[0];
+        for (let i = 1; i < words.length; i++) {
+          const test = current + " " + words[i];
+          if (context.measureText(test).width <= maxWidth) {
+            current = test;
+          } else {
+            lines.push(current);
+            current = words[i];
+          }
+        }
+        lines.push(current);
+      }
+      return lines;
+    }
+
+    function drawCoverImage(img, x, y, w, h) {
+      const imgRatio = img.width / img.height;
+      const boxRatio = w / h;
+      let baseW, baseH;
+      if (imgRatio > boxRatio) {
+        baseH = h;
+        baseW = h * imgRatio;
+      } else {
+        baseW = w;
+        baseH = w / imgRatio;
+      }
+      const drawW = baseW * state.zoom;
+      const drawH = baseH * state.zoom;
+
+      const extraX = Math.max(0, (drawW - w) / 2);
+      const extraY = Math.max(0, (drawH - h) / 2);
+      const offsetX = (state.panX / 100) * extraX;
+      const offsetY = (state.panY / 100) * extraY;
+
+      const dx = x + (w - drawW) / 2 + offsetX;
+      const dy = y + (h - drawH) / 2 + offsetY;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x, y, w, h);
+      ctx.clip();
+      ctx.drawImage(img, dx, dy, drawW, drawH);
+      ctx.restore();
+    }
+
+    function drawMasthead(marginX, inkColor, mutedColor, ruleColor) {
+      const circleX = marginX + 28;
+      const circleY = 92;
+      const circleR = 28;
+
+      ctx.strokeStyle = inkColor;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(circleX, circleY, circleR, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = inkColor;
+      ctx.font = '700 24px "Playfair Display", Georgia, serif';
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("TN", circleX, circleY + 1);
+
+      ctx.textAlign = "left";
+      ctx.font = '700 32px "Playfair Display", Georgia, serif';
+      ctx.fillText("THE TN SCROLL", marginX + 74, circleY + 2);
+
+      ctx.textAlign = "right";
+      ctx.font = '500 22px "DM Sans", sans-serif';
+      ctx.fillStyle = mutedColor;
+      ctx.fillText("@thetnscroll", CANVAS_W - marginX, circleY + 2);
+
+      if (ruleColor) {
+        ctx.strokeStyle = ruleColor;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(marginX, 148);
+        ctx.lineTo(CANVAS_W - marginX, 148);
+        ctx.stroke();
+      }
+    }
+
+    function drawFooter(marginX, mutedColor, ruleColor) {
+      const footerRuleY = CANVAS_H - 122;
+      ctx.strokeStyle = ruleColor;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(marginX, footerRuleY);
+      ctx.lineTo(CANVAS_W - marginX, footerRuleY);
+      ctx.stroke();
+
+      ctx.textBaseline = "middle";
+      ctx.textAlign = "right";
+      ctx.fillStyle = mutedColor;
+      ctx.font = '600 21px "DM Sans", sans-serif';
+      ctx.fillText((state.footerRight || "").toUpperCase(), CANVAS_W - marginX, footerRuleY + 46);
+      return footerRuleY;
+    }
+
+    function render() {
+      const t = THEMES[state.theme] || THEMES.ivory;
+      const marginX = 88;
+      const contentW = CANVAS_W - marginX * 2;
+
+      // 1. PHOTO CLASSIC CARD
+      if (state.format === "photo-classic") {
+        ctx.fillStyle = t.bg;
+        ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+        drawMasthead(marginX, t.ink, t.muted, t.rule);
+        const footerRuleY = drawFooter(marginX, t.muted, t.rule);
+
+        const imgX = marginX;
+        const imgY = 196;
+        const imgW = contentW;
+        const imgH = 540;
+
+        if (uploadedImage) {
+          drawCoverImage(uploadedImage, imgX, imgY, imgW, imgH);
+        } else {
+          ctx.fillStyle = t.placeholderBg;
+          ctx.fillRect(imgX, imgY, imgW, imgH);
+          ctx.fillStyle = t.placeholderText;
+          ctx.font = '500 24px "DM Sans", sans-serif';
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("UPLOAD PHOTO / IMAGE", imgX + imgW / 2, imgY + imgH / 2);
+        }
+
+        let cursorY = imgY + imgH + 56;
+        ctx.textAlign = "left";
+        ctx.textBaseline = "alphabetic";
+        ctx.fillStyle = t.accent;
+        ctx.font = '700 23px "DM Sans", sans-serif';
+        ctx.fillText((state.category || "").toUpperCase(), marginX, cursorY);
+
+        cursorY += 66;
+        const hSize = Number(state.headlineSize) || 72;
+        const hLineH = Math.round(hSize * 1.16);
+        ctx.fillStyle = t.ink;
+        ctx.font = `700 ${hSize}px "Playfair Display", Georgia, serif`;
+        const hLines = wrapText(ctx, state.headline, contentW).slice(0, 4);
+        for (const line of hLines) {
+          ctx.fillText(line, marginX, cursorY);
+          cursorY += hLineH;
+        }
+
+        cursorY += 12;
+        ctx.fillStyle = t.muted;
+        ctx.font = '400 30px "DM Sans", sans-serif';
+        const sLines = wrapText(ctx, state.summary, contentW).slice(0, 3);
+        for (const line of sLines) {
+          if (cursorY > footerRuleY - 28) break;
+          ctx.fillText(line, marginX, cursorY);
+          cursorY += 44;
+        }
+        return;
+      }
+
+      // 2. PHOTO FULL-BLEED OVERLAY
+      if (state.format === "photo-overlay") {
+        if (uploadedImage) {
+          drawCoverImage(uploadedImage, 0, 0, CANVAS_W, CANVAS_H);
+        } else {
+          ctx.fillStyle = "#22252A";
+          ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+          ctx.fillStyle = "#8C9199";
+          ctx.font = '500 26px "DM Sans", sans-serif';
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("UPLOAD FULL-BLEED PHOTO", CANVAS_W / 2, CANVAS_H * 0.42);
+        }
+
+        const topGrad = ctx.createLinearGradient(0, 0, 0, 260);
+        topGrad.addColorStop(0, "rgba(15, 16, 18, 0.72)");
+        topGrad.addColorStop(1, "rgba(15, 16, 18, 0)");
+        ctx.fillStyle = topGrad;
+        ctx.fillRect(0, 0, CANVAS_W, 260);
+
+        const botGrad = ctx.createLinearGradient(0, CANVAS_H * 0.40, 0, CANVAS_H);
+        botGrad.addColorStop(0, "rgba(15, 16, 18, 0)");
+        botGrad.addColorStop(0.45, "rgba(15, 16, 18, 0.78)");
+        botGrad.addColorStop(1, "rgba(15, 16, 18, 0.94)");
+        ctx.fillStyle = botGrad;
+        ctx.fillRect(0, CANVAS_H * 0.40, CANVAS_W, CANVAS_H * 0.60);
+
+        drawMasthead(marginX, "#F5F1E8", "rgba(245, 241, 232, 0.8)", "rgba(245, 241, 232, 0.35)");
+        const footerRuleY = drawFooter(
+          marginX,
+          "rgba(245, 241, 232, 0.78)",
+          "rgba(245, 241, 232, 0.35)"
+        );
+
+        const hSize = Number(state.headlineSize) || 72;
+        const hLineH = Math.round(hSize * 1.15);
+        ctx.font = `700 ${hSize}px "Playfair Display", Georgia, serif`;
+        const hLines = wrapText(ctx, state.headline, contentW).slice(0, 4);
+
+        ctx.font = '400 30px "DM Sans", sans-serif';
+        const sLines = wrapText(ctx, state.summary, contentW).slice(0, 3);
+
+        const blockH = 44 + hLines.length * hLineH + (sLines.length ? 16 + sLines.length * 42 : 0);
+        let cursorY = footerRuleY - 42 - blockH;
+
+        const catText = (state.category || "").toUpperCase();
+        ctx.font = '700 21px "DM Sans", sans-serif';
+        const pillW = ctx.measureText(catText).width + 32;
+        ctx.fillStyle = "#8B261D";
+        ctx.fillRect(marginX, cursorY - 26, pillW, 38);
+        ctx.fillStyle = "#FFFFFF";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.fillText(catText, marginX + 16, cursorY - 6);
+
+        cursorY += 64;
+        ctx.textBaseline = "alphabetic";
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = `700 ${hSize}px "Playfair Display", Georgia, serif`;
+        for (const line of hLines) {
+          ctx.fillText(line, marginX, cursorY);
+          cursorY += hLineH;
+        }
+
+        cursorY += 10;
+        ctx.fillStyle = "rgba(245, 241, 232, 0.88)";
+        ctx.font = '400 30px "DM Sans", sans-serif';
+        for (const line of sLines) {
+          ctx.fillText(line, marginX, cursorY);
+          cursorY += 42;
+        }
+        return;
+      }
+
+      // Base for all 3 Text formats
+      ctx.fillStyle = t.bg;
+      ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+      drawMasthead(marginX, t.ink, t.muted, t.rule);
+      const footerRuleY = drawFooter(marginX, t.muted, t.rule);
+
+      // 3. TEXT 1: EDITORIAL BRIEF
+      if (state.format === "text-editorial") {
+        const hSize = Math.min(96, (Number(state.headlineSize) || 72) + 10);
+        const hLineH = Math.round(hSize * 1.16);
+        ctx.font = `700 ${hSize}px "Playfair Display", Georgia, serif`;
+        const hLines = wrapText(ctx, state.headline, contentW).slice(0, 6);
+
+        ctx.font = '400 34px "DM Sans", sans-serif';
+        const sLines = wrapText(ctx, state.summary, contentW).slice(0, 4);
+
+        const totalBlockH = 54 + hLines.length * hLineH + 28 + sLines.length * 48;
+        const availableTop = 170;
+        let cursorY = availableTop + Math.max(40, (footerRuleY - availableTop - totalBlockH) / 2);
+
+        ctx.fillStyle = t.accent;
+        ctx.fillRect(marginX, cursorY - 28, 76, 5);
+
+        ctx.textAlign = "left";
+        ctx.textBaseline = "alphabetic";
+        ctx.font = '700 24px "DM Sans", sans-serif';
+        ctx.fillText((state.category || "").toUpperCase(), marginX, cursorY + 14);
+
+        cursorY += 88;
+        ctx.fillStyle = t.ink;
+        ctx.font = `700 ${hSize}px "Playfair Display", Georgia, serif`;
+        for (const line of hLines) {
+          ctx.fillText(line, marginX, cursorY);
+          cursorY += hLineH;
+        }
+
+        cursorY += 20;
+        ctx.fillStyle = t.muted;
+        ctx.font = '400 34px "DM Sans", sans-serif';
+        for (const line of sLines) {
+          ctx.fillText(line, marginX, cursorY);
+          cursorY += 48;
+        }
+        return;
+      }
+
+      // 4. TEXT 2: KEY STAT / NUMBER
+      if (state.format === "text-stat") {
+        const hSize = Math.min(72, Math.max(46, Number(state.headlineSize) || 60));
+        const hLineH = Math.round(hSize * 1.16);
+        ctx.font = `700 ${hSize}px "Playfair Display", Georgia, serif`;
+        const hLines = wrapText(ctx, state.headline, contentW).slice(0, 3);
+
+        ctx.font = '400 32px "DM Sans", sans-serif';
+        const sLines = wrapText(ctx, state.summary, contentW).slice(0, 3);
+
+        const totalBlockH = 220 + hLines.length * hLineH + 20 + sLines.length * 46;
+        const availableTop = 170;
+        let cursorY = availableTop + Math.max(36, (footerRuleY - availableTop - totalBlockH) / 2);
+
+        // Category
+        ctx.textAlign = "left";
+        ctx.textBaseline = "alphabetic";
+        ctx.fillStyle = t.accent;
+        ctx.font = '700 23px "DM Sans", sans-serif';
+        ctx.fillText((state.category || "").toUpperCase(), marginX, cursorY);
+
+        // Big Stat Figure
+        cursorY += 132;
+        const statText = (state.statValue || "100%").trim();
+        let statFontSize = 144;
+        ctx.font = `800 ${statFontSize}px "Playfair Display", Georgia, serif`;
+        while (ctx.measureText(statText).width > contentW && statFontSize > 72) {
+          statFontSize -= 6;
+          ctx.font = `800 ${statFontSize}px "Playfair Display", Georgia, serif`;
+        }
+        ctx.fillStyle = t.accent;
+        ctx.fillText(statText, marginX, cursorY);
+
+        // Hairline divider
+        cursorY += 38;
+        ctx.strokeStyle = t.softRule;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(marginX, cursorY);
+        ctx.lineTo(CANVAS_W - marginX, cursorY);
+        ctx.stroke();
+
+        // Headline
+        cursorY += 72;
+        ctx.fillStyle = t.ink;
+        ctx.font = `700 ${hSize}px "Playfair Display", Georgia, serif`;
+        for (const line of hLines) {
+          ctx.fillText(line, marginX, cursorY);
+          cursorY += hLineH;
+        }
+
+        // Summary
+        cursorY += 16;
+        ctx.fillStyle = t.muted;
+        ctx.font = '400 32px "DM Sans", sans-serif';
+        for (const line of sLines) {
+          if (cursorY > footerRuleY - 28) break;
+          ctx.fillText(line, marginX, cursorY);
+          cursorY += 46;
+        }
+        return;
+      }
+
+      // 5. TEXT 3: BREAKING ALERT CARD
+      if (state.format === "text-breaking") {
+        const boxX = marginX;
+        const boxY = 210;
+        const boxW = contentW;
+        const boxH = footerRuleY - boxY - 64;
+
+        // Framed Editorial Alert Box
+        ctx.fillStyle = t.cardBg;
+        ctx.fillRect(boxX, boxY, boxW, boxH);
+
+        // Top Burgundy Banner Strip
+        const bannerH = 74;
+        ctx.fillStyle = t.accent;
+        ctx.fillRect(boxX, boxY, boxW, bannerH);
+
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = '700 24px "DM Sans", sans-serif';
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.fillText((state.category || "BREAKING").toUpperCase(), boxX + 44, boxY + bannerH / 2);
+
+        const padX = 48;
+        const innerW = boxW - padX * 2;
+        const hSize = Math.min(82, Number(state.headlineSize) || 68);
+        const hLineH = Math.round(hSize * 1.18);
+        ctx.font = `700 ${hSize}px "Playfair Display", Georgia, serif`;
+        const hLines = wrapText(ctx, state.headline, innerW).slice(0, 5);
+
+        ctx.font = '400 32px "DM Sans", sans-serif';
+        const sLines = wrapText(ctx, state.summary, innerW).slice(0, 4);
+
+        const textH = hLines.length * hLineH + (sLines.length ? 30 + sLines.length * 46 : 0);
+        const bodyTop = boxY + bannerH;
+        const bodyH = boxH - bannerH;
+        let cursorY = bodyTop + Math.max(76, (bodyH - textH) / 2) + 28;
+
+        ctx.textBaseline = "alphabetic";
+        ctx.fillStyle = t.ink;
+        ctx.font = `700 ${hSize}px "Playfair Display", Georgia, serif`;
+        for (const line of hLines) {
+          ctx.fillText(line, boxX + padX, cursorY);
+          cursorY += hLineH;
+        }
+
+        cursorY += 22;
+        ctx.fillStyle = t.muted;
+        ctx.font = '400 32px "DM Sans", sans-serif';
+        for (const line of sLines) {
+          if (cursorY > boxY + boxH - 36) break;
+          ctx.fillText(line, boxX + padX, cursorY);
+          cursorY += 46;
+        }
+      }
+    }
+
+    function updateAndRender() {
+      saveState();
+      render();
+    }
+
+    formatTabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        state.format = tab.dataset.format;
+        syncControlsToState();
+        updateAndRender();
+      });
+    });
+
+    themeBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.theme = btn.dataset.theme;
+        syncControlsToState();
+        updateAndRender();
+      });
+    });
+
+    function handleImageFile(file) {
+      if (!file || !file.type.startsWith("image/")) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          uploadedImage = img;
+          state.zoom = 1;
+          state.panX = 0;
+          state.panY = 0;
+          photoControls.classList.remove("hidden");
+          syncControlsToState();
+          updateAndRender();
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    dropzone.addEventListener("click", () => photoInput.click());
+    photoInput.addEventListener("change", (e) => handleImageFile(e.target.files[0]));
+
+    dropzone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropzone.classList.add("dragover");
+    });
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+    dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+      handleImageFile(e.dataTransfer.files[0]);
+    });
+
+    zoomRange.addEventListener("input", () => {
+      state.zoom = parseFloat(zoomRange.value);
+      zoomVal.textContent = `${state.zoom.toFixed(1)}x`;
+      updateAndRender();
+    });
+    panXRange.addEventListener("input", () => {
+      state.panX = parseInt(panXRange.value, 10);
+      panXVal.textContent = `${state.panX}%`;
+      updateAndRender();
+    });
+    panYRange.addEventListener("input", () => {
+      state.panY = parseInt(panYRange.value, 10);
+      panYVal.textContent = `${state.panY}%`;
+      updateAndRender();
+    });
+
+    centerPhotoBtn.addEventListener("click", () => {
+      state.zoom = 1;
+      state.panX = 0;
+      state.panY = 0;
+      syncControlsToState();
+      updateAndRender();
+    });
+
+    clearPhotoBtn.addEventListener("click", () => {
+      uploadedImage = null;
+      photoInput.value = "";
+      photoControls.classList.add("hidden");
+      updateAndRender();
+    });
+
+    categoryInput.addEventListener("input", () => {
+      state.category = categoryInput.value;
+      updateAndRender();
+    });
+    statInput.addEventListener("input", () => {
+      state.statValue = statInput.value;
+      updateAndRender();
+    });
+    headlineInput.addEventListener("input", () => {
+      state.headline = headlineInput.value;
+      updateAndRender();
+    });
+    headlineSizeRange.addEventListener("input", () => {
+      state.headlineSize = parseInt(headlineSizeRange.value, 10);
+      headlineSizeVal.textContent = state.headlineSize;
+      headlineSizeLabel.textContent = `Size: ${state.headlineSize}px`;
+      updateAndRender();
+    });
+    summaryInput.addEventListener("input", () => {
+      state.summary = summaryInput.value;
+      updateAndRender();
+    });
+    footerRightInput.addEventListener("input", () => {
+      state.footerRight = footerRightInput.value;
+      updateAndRender();
+    });
+
+    document.querySelectorAll("[data-cat]").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        state.category = chip.dataset.cat;
+        categoryInput.value = state.category;
+        updateAndRender();
+      });
+    });
+
+    document.querySelectorAll("[data-footer]").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        state.footerRight = chip.dataset.footer;
+        footerRightInput.value = state.footerRight;
+        updateAndRender();
+      });
+    });
+
+    todayChip.addEventListener("click", () => {
+      state.footerRight = formatToday();
+      footerRightInput.value = state.footerRight;
+      updateAndRender();
+    });
+
+    resetBtn.addEventListener("click", () => {
+      state = { ...DEFAULT_STATE, footerRight: formatToday() };
+      uploadedImage = null;
+      photoInput.value = "";
+      photoControls.classList.add("hidden");
+      syncControlsToState();
+      updateAndRender();
+    });
+
+    downloadBtn.addEventListener("click", () => {
+      render();
+      const link = document.createElement("a");
+      const dateStr = new Date().toISOString().slice(0, 10);
+      link.download = `thetnscroll-${state.format}-${dateStr}.png`;
+      link.href = canvas.toDataURL("image/png", 1.0);
+      link.click();
+    });
+
+    loadSavedState();
+    syncControlsToState();
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(render);
+    } else {
+      window.addEventListener("load", render);
+    }
+    render();
+  </script>
+</body>
+</html>
