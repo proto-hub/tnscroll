@@ -425,6 +425,12 @@
     <button type="button" class="format-tab" data-format="photo-headline-first">
       <span class="tab-tag">Photo 3</span> Headline First
     </button>
+    <button type="button" class="format-tab" data-format="photo-split">
+      <span class="tab-tag">Photo 4</span> Side Split
+    </button>
+    <button type="button" class="format-tab" data-format="photo-framed">
+      <span class="tab-tag">Photo 5</span> Framed Card
+    </button>
     <button type="button" class="format-tab" data-format="text-editorial">
       <span class="tab-tag">Text 1</span> Editorial Brief
     </button>
@@ -436,6 +442,12 @@
     </button>
     <button type="button" class="format-tab" data-format="text-centered">
       <span class="tab-tag">Text 4</span> Centered Feature
+    </button>
+    <button type="button" class="format-tab" data-format="text-detailed">
+      <span class="tab-tag">Text 5</span> Detailed Story
+    </button>
+    <button type="button" class="format-tab" data-format="text-takeaways">
+      <span class="tab-tag">Text 6</span> Key Takeaways
     </button>
   </nav>
 
@@ -521,10 +533,10 @@
 
       <div class="field">
         <label for="summaryInput">
-          Short Summary
-          <span class="hint">1–3 concise lines</span>
+          Short Summary / Detailed Message
+          <span class="hint">Supports multi-line detailed text</span>
         </label>
-        <textarea id="summaryInput" rows="3">Key stations along the stretch begin testing this week ahead of public operations.</textarea>
+        <textarea id="summaryInput" rows="5">Key stations along the stretch begin testing this week ahead of public operations.</textarea>
       </div>
 
       <div class="field">
@@ -637,7 +649,13 @@
     const downloadBtn = document.getElementById("downloadBtn");
 
     function isPhotoFormat(fmt) {
-      return fmt === "photo-classic" || fmt === "photo-overlay" || fmt === "photo-headline-first";
+      return (
+        fmt === "photo-classic" ||
+        fmt === "photo-overlay" ||
+        fmt === "photo-headline-first" ||
+        fmt === "photo-split" ||
+        fmt === "photo-framed"
+      );
     }
 
     function loadSavedState() {
@@ -817,16 +835,16 @@
           ctx.fillText("UPLOAD PHOTO / IMAGE", imgX + imgW / 2, imgY + imgH / 2);
         }
 
-        let cursorY = imgY + imgH + 56;
+        let cursorY = imgY + imgH + 54;
         ctx.textAlign = "left";
         ctx.textBaseline = "alphabetic";
         ctx.fillStyle = t.accent;
         ctx.font = '700 23px "DM Sans", sans-serif';
         ctx.fillText((state.category || "").toUpperCase(), marginX, cursorY);
 
-        cursorY += 66;
         const hSize = Number(state.headlineSize) || 72;
         const hLineH = Math.round(hSize * 1.16);
+        cursorY += Math.round(hSize * 0.86) + 22;
         ctx.fillStyle = t.ink;
         ctx.font = `700 ${hSize}px "Playfair Display", Georgia, serif`;
         const hLines = wrapText(ctx, state.headline, contentW).slice(0, 4);
@@ -849,37 +867,40 @@
 
       // 2. PHOTO FULL-BLEED OVERLAY
       if (state.format === "photo-overlay") {
+        const isIvory = state.theme === "ivory";
+
         if (uploadedImage) {
           drawCoverImage(uploadedImage, 0, 0, CANVAS_W, CANVAS_H);
         } else {
-          ctx.fillStyle = "#22252A";
+          ctx.fillStyle = isIvory ? t.placeholderBg : "#22252A";
           ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
-          ctx.fillStyle = "#8C9199";
+          ctx.fillStyle = isIvory ? t.placeholderText : "#8C9199";
           ctx.font = '500 26px "DM Sans", sans-serif';
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
           ctx.fillText("UPLOAD FULL-BLEED PHOTO", CANVAS_W / 2, CANVAS_H * 0.42);
         }
 
+        const scrimRgb = isIvory ? "245, 241, 232" : "15, 16, 18";
         const topGrad = ctx.createLinearGradient(0, 0, 0, 260);
-        topGrad.addColorStop(0, "rgba(15, 16, 18, 0.72)");
-        topGrad.addColorStop(1, "rgba(15, 16, 18, 0)");
+        topGrad.addColorStop(0, `rgba(${scrimRgb}, ${isIvory ? 0.88 : 0.72})`);
+        topGrad.addColorStop(1, `rgba(${scrimRgb}, 0)`);
         ctx.fillStyle = topGrad;
         ctx.fillRect(0, 0, CANVAS_W, 260);
 
-        const botGrad = ctx.createLinearGradient(0, CANVAS_H * 0.40, 0, CANVAS_H);
-        botGrad.addColorStop(0, "rgba(15, 16, 18, 0)");
-        botGrad.addColorStop(0.45, "rgba(15, 16, 18, 0.78)");
-        botGrad.addColorStop(1, "rgba(15, 16, 18, 0.94)");
+        const botGrad = ctx.createLinearGradient(0, CANVAS_H * 0.38, 0, CANVAS_H);
+        botGrad.addColorStop(0, `rgba(${scrimRgb}, 0)`);
+        botGrad.addColorStop(0.45, `rgba(${scrimRgb}, ${isIvory ? 0.86 : 0.78})`);
+        botGrad.addColorStop(1, `rgba(${scrimRgb}, ${isIvory ? 0.96 : 0.94})`);
         ctx.fillStyle = botGrad;
-        ctx.fillRect(0, CANVAS_H * 0.40, CANVAS_W, CANVAS_H * 0.60);
+        ctx.fillRect(0, CANVAS_H * 0.38, CANVAS_W, CANVAS_H * 0.62);
 
-        drawMasthead(marginX, "#F5F1E8", "rgba(245, 241, 232, 0.8)", "rgba(245, 241, 232, 0.35)");
-        const footerRuleY = drawFooter(
-          marginX,
-          "rgba(245, 241, 232, 0.78)",
-          "rgba(245, 241, 232, 0.35)"
-        );
+        const fgInk = isIvory ? "#141414" : "#F5F1E8";
+        const fgMuted = isIvory ? "#4A4741" : "rgba(245, 241, 232, 0.82)";
+        const fgRule = isIvory ? "rgba(20, 20, 20, 0.25)" : "rgba(245, 241, 232, 0.35)";
+
+        drawMasthead(marginX, fgInk, fgMuted, fgRule);
+        const footerRuleY = drawFooter(marginX, fgMuted, fgRule);
 
         const hSize = Number(state.headlineSize) || 72;
         const hLineH = Math.round(hSize * 1.15);
@@ -889,22 +910,28 @@
         ctx.font = '400 30px "DM Sans", sans-serif';
         const sLines = wrapText(ctx, state.summary, contentW).slice(0, 3);
 
-        const blockH = 44 + hLines.length * hLineH + (sLines.length ? 16 + sLines.length * 42 : 0);
-        let cursorY = footerRuleY - 42 - blockH;
+        const pillH = 40;
+        const gapAfterPill = 26;
+        const blockH =
+          pillH +
+          gapAfterPill +
+          hLines.length * hLineH +
+          (sLines.length ? 12 + sLines.length * 42 : 0);
+        const blockTop = Math.max(190, footerRuleY - 40 - blockH);
 
         const catText = (state.category || "").toUpperCase();
         ctx.font = '700 21px "DM Sans", sans-serif';
         const pillW = ctx.measureText(catText).width + 32;
-        ctx.fillStyle = "#8B261D";
-        ctx.fillRect(marginX, cursorY - 26, pillW, 38);
+        ctx.fillStyle = t.accent;
+        ctx.fillRect(marginX, blockTop, pillW, pillH);
         ctx.fillStyle = "#FFFFFF";
         ctx.textAlign = "left";
         ctx.textBaseline = "middle";
-        ctx.fillText(catText, marginX + 16, cursorY - 6);
+        ctx.fillText(catText, marginX + 16, blockTop + pillH / 2 + 1);
 
-        cursorY += 64;
+        let cursorY = blockTop + pillH + gapAfterPill + Math.round(hSize * 0.85);
         ctx.textBaseline = "alphabetic";
-        ctx.fillStyle = "#FFFFFF";
+        ctx.fillStyle = fgInk;
         ctx.font = `700 ${hSize}px "Playfair Display", Georgia, serif`;
         for (const line of hLines) {
           ctx.fillText(line, marginX, cursorY);
@@ -912,9 +939,10 @@
         }
 
         cursorY += 10;
-        ctx.fillStyle = "rgba(245, 241, 232, 0.88)";
+        ctx.fillStyle = fgMuted;
         ctx.font = '400 30px "DM Sans", sans-serif';
         for (const line of sLines) {
+          if (cursorY > footerRuleY - 26) break;
           ctx.fillText(line, marginX, cursorY);
           cursorY += 42;
         }
@@ -937,7 +965,13 @@
         ctx.font = '400 34px "DM Sans", sans-serif';
         const sLines = wrapText(ctx, state.summary, contentW).slice(0, 4);
 
-        const totalBlockH = 54 + hLines.length * hLineH + 28 + sLines.length * 48;
+        const totalBlockH =
+          42 +
+          Math.round(hSize * 0.85) +
+          (hLines.length - 1) * hLineH +
+          Math.round(hSize * 0.25) +
+          28 +
+          sLines.length * 48;
         const availableTop = 170;
         let cursorY = availableTop + Math.max(40, (footerRuleY - availableTop - totalBlockH) / 2);
 
@@ -949,7 +983,7 @@
         ctx.font = '700 24px "DM Sans", sans-serif';
         ctx.fillText((state.category || "").toUpperCase(), marginX, cursorY + 14);
 
-        cursorY += 88;
+        cursorY += 14 + 26 + Math.round(hSize * 0.85);
         ctx.fillStyle = t.ink;
         ctx.font = `700 ${hSize}px "Playfair Display", Georgia, serif`;
         for (const line of hLines) {
@@ -977,7 +1011,23 @@
         ctx.font = '400 32px "DM Sans", sans-serif';
         const sLines = wrapText(ctx, state.summary, contentW).slice(0, 3);
 
-        const totalBlockH = 220 + hLines.length * hLineH + 20 + sLines.length * 46;
+        const statText = (state.statValue || "100%").trim();
+        let statFontSize = 144;
+        ctx.font = `800 ${statFontSize}px "Playfair Display", Georgia, serif`;
+        while (ctx.measureText(statText).width > contentW && statFontSize > 72) {
+          statFontSize -= 6;
+          ctx.font = `800 ${statFontSize}px "Playfair Display", Georgia, serif`;
+        }
+
+        const totalBlockH =
+          24 +
+          Math.round(statFontSize * 0.86) +
+          38 +
+          26 +
+          Math.round(hSize * 0.86) +
+          (hLines.length - 1) * hLineH +
+          30 +
+          sLines.length * 46;
         const availableTop = 170;
         let cursorY = availableTop + Math.max(36, (footerRuleY - availableTop - totalBlockH) / 2);
 
@@ -989,14 +1039,8 @@
         ctx.fillText((state.category || "").toUpperCase(), marginX, cursorY);
 
         // Big Stat Figure
-        cursorY += 132;
-        const statText = (state.statValue || "100%").trim();
-        let statFontSize = 144;
+        cursorY += Math.round(statFontSize * 0.86) + 22;
         ctx.font = `800 ${statFontSize}px "Playfair Display", Georgia, serif`;
-        while (ctx.measureText(statText).width > contentW && statFontSize > 72) {
-          statFontSize -= 6;
-          ctx.font = `800 ${statFontSize}px "Playfair Display", Georgia, serif`;
-        }
         ctx.fillStyle = t.accent;
         ctx.fillText(statText, marginX, cursorY);
 
@@ -1010,7 +1054,7 @@
         ctx.stroke();
 
         // Headline
-        cursorY += 72;
+        cursorY += Math.round(hSize * 0.86) + 26;
         ctx.fillStyle = t.ink;
         ctx.font = `700 ${hSize}px "Playfair Display", Georgia, serif`;
         for (const line of hLines) {
@@ -1062,10 +1106,14 @@
         ctx.font = '400 32px "DM Sans", sans-serif';
         const sLines = wrapText(ctx, state.summary, innerW).slice(0, 4);
 
-        const textH = hLines.length * hLineH + (sLines.length ? 30 + sLines.length * 46 : 0);
+        const textH =
+          Math.round(hSize * 0.85) +
+          (hLines.length - 1) * hLineH +
+          (sLines.length ? 30 + sLines.length * 46 : 0);
         const bodyTop = boxY + bannerH;
         const bodyH = boxH - bannerH;
-        let cursorY = bodyTop + Math.max(76, (bodyH - textH) / 2) + 28;
+        let cursorY =
+          bodyTop + Math.max(44, (bodyH - textH) / 2) + Math.round(hSize * 0.85);
 
         ctx.textBaseline = "alphabetic";
         ctx.fillStyle = t.ink;
@@ -1095,9 +1143,9 @@
         ctx.font = '700 23px "DM Sans", sans-serif';
         ctx.fillText((state.category || "").toUpperCase(), marginX, cursorY);
 
-        cursorY += 64;
         const hSize = Math.min(76, Number(state.headlineSize) || 68);
         const hLineH = Math.round(hSize * 1.15);
+        cursorY += Math.round(hSize * 0.86) + 20;
         ctx.fillStyle = t.ink;
         ctx.font = `700 ${hSize}px "Playfair Display", Georgia, serif`;
         const hLines = wrapText(ctx, state.headline, contentW).slice(0, 3);
@@ -1106,7 +1154,7 @@
           cursorY += hLineH;
         }
 
-        cursorY += 10;
+        cursorY += 8;
         ctx.fillStyle = t.muted;
         ctx.font = '400 29px "DM Sans", sans-serif';
         const sLines = wrapText(ctx, state.summary, contentW).slice(0, 2);
@@ -1116,7 +1164,7 @@
         }
 
         const imgX = marginX;
-        const imgY = Math.max(cursorY + 18, 540);
+        const imgY = Math.min(Math.max(cursorY + 14, 520), footerRuleY - 300);
         const imgW = contentW;
         const imgH = Math.max(260, footerRuleY - imgY - 40);
 
@@ -1163,7 +1211,7 @@
         ctx.lineTo(CANVAS_W / 2 + 48, cursorY);
         ctx.stroke();
 
-        cursorY += 74;
+        cursorY += 26 + Math.round(hSize * 0.86);
         ctx.fillStyle = t.ink;
         ctx.font = `700 ${hSize}px "Playfair Display", Georgia, serif`;
         for (const line of hLines) {
@@ -1186,6 +1234,251 @@
           if (cursorY > footerRuleY - 28) break;
           ctx.fillText(line, CANVAS_W / 2, cursorY);
           cursorY += 46;
+        }
+        return;
+      }
+
+      // 8. PHOTO 4: SIDE SPLIT (PHOTO LEFT, STORY RIGHT)
+      if (state.format === "photo-split") {
+        const imgX = marginX;
+        const imgY = 196;
+        const imgW = 420;
+        const imgH = footerRuleY - imgY - 46;
+
+        if (uploadedImage) {
+          drawCoverImage(uploadedImage, imgX, imgY, imgW, imgH);
+        } else {
+          ctx.fillStyle = t.placeholderBg;
+          ctx.fillRect(imgX, imgY, imgW, imgH);
+          ctx.fillStyle = t.placeholderText;
+          ctx.font = '500 22px "DM Sans", sans-serif';
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("PORTRAIT PHOTO", imgX + imgW / 2, imgY + imgH / 2);
+        }
+
+        const rightX = imgX + imgW + 48;
+        const rightW = CANVAS_W - marginX - rightX;
+
+        const hSize = Math.min(62, Number(state.headlineSize) || 56);
+        const hLineH = Math.round(hSize * 1.16);
+        ctx.font = `700 ${hSize}px "Playfair Display", Georgia, serif`;
+        const hLines = wrapText(ctx, state.headline, rightW).slice(0, 6);
+
+        ctx.font = '400 27px "DM Sans", sans-serif';
+        const sLines = wrapText(ctx, state.summary, rightW).slice(0, 8);
+
+        const totalH =
+          24 +
+          Math.round(hSize * 0.86) +
+          (hLines.length - 1) * hLineH +
+          24 +
+          sLines.length * 38;
+        let cursorY = imgY + Math.max(24, (imgH - totalH) / 2) + 12;
+
+        ctx.textAlign = "left";
+        ctx.textBaseline = "alphabetic";
+        ctx.fillStyle = t.accent;
+        ctx.font = '700 21px "DM Sans", sans-serif';
+        ctx.fillText((state.category || "").toUpperCase(), rightX, cursorY);
+
+        cursorY += Math.round(hSize * 0.86) + 18;
+        ctx.fillStyle = t.ink;
+        ctx.font = `700 ${hSize}px "Playfair Display", Georgia, serif`;
+        for (const line of hLines) {
+          ctx.fillText(line, rightX, cursorY);
+          cursorY += hLineH;
+        }
+
+        cursorY += 16;
+        ctx.fillStyle = t.muted;
+        ctx.font = '400 27px "DM Sans", sans-serif';
+        for (const line of sLines) {
+          if (cursorY > footerRuleY - 28) break;
+          ctx.fillText(line, rightX, cursorY);
+          cursorY += 38;
+        }
+        return;
+      }
+
+      // 9. PHOTO 5: FRAMED EDITORIAL CARD
+      if (state.format === "photo-framed") {
+        const frameX = marginX;
+        const frameY = 196;
+        const frameW = contentW;
+        const frameH = 560;
+        const pad = 18;
+
+        ctx.fillStyle = t.cardBg;
+        ctx.fillRect(frameX, frameY, frameW, frameH);
+        ctx.strokeStyle = t.rule;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(frameX, frameY, frameW, frameH);
+
+        const imgX = frameX + pad;
+        const imgY = frameY + pad;
+        const imgW = frameW - pad * 2;
+        const imgH = frameH - pad * 2;
+
+        if (uploadedImage) {
+          drawCoverImage(uploadedImage, imgX, imgY, imgW, imgH);
+        } else {
+          ctx.fillStyle = t.placeholderBg;
+          ctx.fillRect(imgX, imgY, imgW, imgH);
+          ctx.fillStyle = t.placeholderText;
+          ctx.font = '500 24px "DM Sans", sans-serif';
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("UPLOAD FRAMED PHOTO", imgX + imgW / 2, imgY + imgH / 2);
+        }
+
+        // Overlapping category badge on bottom-left of frame
+        const catText = (state.category || "").toUpperCase();
+        ctx.font = '700 20px "DM Sans", sans-serif';
+        const pillW = ctx.measureText(catText).width + 32;
+        ctx.fillStyle = t.accent;
+        ctx.fillRect(frameX + 28, frameY + frameH - 22, pillW, 42);
+        ctx.fillStyle = "#FFFFFF";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.fillText(catText, frameX + 44, frameY + frameH - 1);
+
+        const hSize = Math.min(68, Number(state.headlineSize) || 64);
+        const hLineH = Math.round(hSize * 1.15);
+        let cursorY = frameY + frameH + 22 + 24 + Math.round(hSize * 0.86);
+        ctx.textBaseline = "alphabetic";
+        ctx.fillStyle = t.ink;
+        ctx.font = `700 ${hSize}px "Playfair Display", Georgia, serif`;
+        const hLines = wrapText(ctx, state.headline, contentW).slice(0, 3);
+        for (const line of hLines) {
+          ctx.fillText(line, marginX, cursorY);
+          cursorY += hLineH;
+        }
+
+        cursorY += 10;
+        ctx.fillStyle = t.muted;
+        ctx.font = '400 29px "DM Sans", sans-serif';
+        const sLines = wrapText(ctx, state.summary, contentW).slice(0, 3);
+        for (const line of sLines) {
+          if (cursorY > footerRuleY - 28) break;
+          ctx.fillText(line, marginX, cursorY);
+          cursorY += 42;
+        }
+        return;
+      }
+
+      // 10. TEXT 5: DETAILED STORY (LONG-FORM MESSAGE)
+      if (state.format === "text-detailed") {
+        let cursorY = 212;
+        ctx.textAlign = "left";
+        ctx.textBaseline = "alphabetic";
+        ctx.fillStyle = t.accent;
+        ctx.font = '700 23px "DM Sans", sans-serif';
+        ctx.fillText((state.category || "").toUpperCase(), marginX, cursorY);
+
+        const hSize = Math.min(64, Number(state.headlineSize) || 58);
+        const hLineH = Math.round(hSize * 1.15);
+        cursorY += Math.round(hSize * 0.86) + 20;
+        ctx.fillStyle = t.ink;
+        ctx.font = `700 ${hSize}px "Playfair Display", Georgia, serif`;
+        const hLines = wrapText(ctx, state.headline, contentW).slice(0, 3);
+        for (const line of hLines) {
+          ctx.fillText(line, marginX, cursorY);
+          cursorY += hLineH;
+        }
+
+        cursorY += 8;
+        ctx.fillStyle = t.accent;
+        ctx.fillRect(marginX, cursorY, 96, 4);
+
+        cursorY += 54;
+        // Left vertical accent rule alongside detailed message
+        const bodyStartY = cursorY - 24;
+        const textX = marginX + 32;
+        const textW = contentW - 32;
+
+        ctx.fillStyle = t.ink;
+        ctx.font = '400 31px "DM Sans", sans-serif';
+        const bodyLines = wrapText(ctx, state.summary, textW);
+        let lastLineY = cursorY;
+        for (const line of bodyLines) {
+          if (cursorY > footerRuleY - 40) break;
+          if (line === "") {
+            cursorY += 24;
+          } else {
+            ctx.fillText(line, textX, cursorY);
+            lastLineY = cursorY;
+            cursorY += 46;
+          }
+        }
+
+        ctx.fillStyle = t.softRule;
+        ctx.fillRect(marginX, bodyStartY, 4, Math.max(40, lastLineY - bodyStartY + 12));
+        return;
+      }
+
+      // 11. TEXT 6: KEY TAKEAWAYS (DETAILED MULTI-POINT MESSAGE)
+      if (state.format === "text-takeaways") {
+        let cursorY = 208;
+        ctx.textAlign = "left";
+        ctx.textBaseline = "alphabetic";
+        ctx.fillStyle = t.accent;
+        ctx.font = '700 23px "DM Sans", sans-serif';
+        ctx.fillText((state.category || "").toUpperCase(), marginX, cursorY);
+
+        const hSize = Math.min(60, Number(state.headlineSize) || 56);
+        const hLineH = Math.round(hSize * 1.15);
+        cursorY += Math.round(hSize * 0.86) + 20;
+        ctx.fillStyle = t.ink;
+        ctx.font = `700 ${hSize}px "Playfair Display", Georgia, serif`;
+        const hLines = wrapText(ctx, state.headline, contentW).slice(0, 2);
+        for (const line of hLines) {
+          ctx.fillText(line, marginX, cursorY);
+          cursorY += hLineH;
+        }
+
+        cursorY += 14;
+        const points = (state.summary || "")
+          .split("\n")
+          .map((s) => s.trim())
+          .filter(Boolean);
+        const list = points.length
+          ? points
+          : [
+              "First detailed update or key takeaway goes here.",
+              "Second point with context — press Enter for a new card.",
+              "Third point summarizing what readers need to know."
+            ];
+
+        for (let i = 0; i < list.length; i++) {
+          if (cursorY > footerRuleY - 96) break;
+          ctx.font = '400 28px "DM Sans", sans-serif';
+          const pLines = wrapText(ctx, list[i], contentW - 84).slice(0, 3);
+          const cardH = Math.max(88, 36 + pLines.length * 38);
+          if (cursorY + cardH > footerRuleY - 24) break;
+
+          ctx.fillStyle = t.cardBg;
+          ctx.fillRect(marginX, cursorY, contentW, cardH);
+
+          // Left accent bar
+          ctx.fillStyle = t.accent;
+          ctx.fillRect(marginX, cursorY, 6, cardH);
+
+          // Number badge
+          ctx.fillStyle = t.accent;
+          ctx.font = '700 24px "Playfair Display", Georgia, serif';
+          ctx.fillText(String(i + 1).padStart(2, "0"), marginX + 24, cursorY + 46);
+
+          // Point text
+          ctx.fillStyle = t.ink;
+          ctx.font = '400 28px "DM Sans", sans-serif';
+          let py = cursorY + 45;
+          for (const pl of pLines) {
+            ctx.fillText(pl, marginX + 74, py);
+            py += 38;
+          }
+
+          cursorY += cardH + 18;
         }
       }
     }
