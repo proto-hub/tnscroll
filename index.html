@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap"
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Playfair+Display:wght@600;700;800&display=swap"
     rel="stylesheet"
   />
   <style>
@@ -162,6 +162,7 @@
       border-radius: 12px;
       padding: 20px;
       box-shadow: 0 2px 10px rgba(20, 20, 20, 0.04);
+      contain: layout style;
     }
 
     .section-title {
@@ -366,11 +367,20 @@
       font-size: 12px;
     }
 
+    .btn,
+    .format-tab,
+    .chip,
+    .segmented button,
+    input[type="range"] {
+      touch-action: manipulation;
+    }
+
     .preview-stage {
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 14px;
+      contain: layout style;
     }
 
     .canvas-frame {
@@ -449,6 +459,9 @@
     <button type="button" class="format-tab" data-format="text-takeaways">
       <span class="tab-tag">Text 6</span> Key Takeaways
     </button>
+    <button type="button" class="format-tab" data-format="text-quote">
+      <span class="tab-tag">Quote</span> Quote Card
+    </button>
   </nav>
 
   <main class="workspace">
@@ -501,12 +514,20 @@
       <div class="field">
         <label for="categoryInput">Category Tag</label>
         <input type="text" id="categoryInput" value="TAMIL NADU • UPDATE" />
-        <div class="chips">
+        <div class="chips" id="newsCategoryChips">
           <button type="button" class="chip" data-cat="TAMIL NADU • UPDATE">TN UPDATE</button>
           <button type="button" class="chip" data-cat="CHENNAI • BRIEF">CHENNAI</button>
           <button type="button" class="chip" data-cat="TN • CULTURE">CULTURE</button>
           <button type="button" class="chip" data-cat="WORLD • BRIEF">WORLD</button>
           <button type="button" class="chip" data-cat="BREAKING">BREAKING</button>
+        </div>
+        <div class="chips hidden" id="quoteCategoryChips">
+          <button type="button" class="chip" data-cat="MOTIVATION">MOTIVATION</button>
+          <button type="button" class="chip" data-cat="WORKPLACE">WORKPLACE</button>
+          <button type="button" class="chip" data-cat="FAMILY">FAMILY</button>
+          <button type="button" class="chip" data-cat="FRIENDSHIP">FRIENDSHIP</button>
+          <button type="button" class="chip" data-cat="LIFE • WISDOM">LIFE</button>
+          <button type="button" class="chip" data-cat="SUCCESS">SUCCESS</button>
         </div>
       </div>
 
@@ -520,7 +541,7 @@
 
       <div class="field">
         <label for="headlineInput">
-          Headline
+          <span id="headlineFieldTitle">Headline</span>
           <span class="hint" id="headlineSizeLabel">Size: 72px</span>
         </label>
         <textarea id="headlineInput" rows="2">Chennai Metro Phase 2 Opens New Corridor Trial Runs</textarea>
@@ -533,8 +554,8 @@
 
       <div class="field">
         <label for="summaryInput">
-          Short Summary / Detailed Message
-          <span class="hint">Supports multi-line detailed text</span>
+          <span id="summaryFieldTitle">Short Summary / Detailed Message</span>
+          <span class="hint" id="summaryFieldHint">Supports multi-line detailed text</span>
         </label>
         <textarea id="summaryInput" rows="5">Key stations along the stretch begin testing this week ahead of public operations.</textarea>
       </div>
@@ -563,6 +584,7 @@
   <script>
     const CANVAS_W = 1080;
     const CANVAS_H = 1350;
+    const MAX_IMAGE_DIM = 1800;
     const STORAGE_KEY = "thetnscroll_studio_v3";
 
     function formatToday() {
@@ -638,11 +660,16 @@
     const clearPhotoBtn = document.getElementById("clearPhotoBtn");
 
     const categoryInput = document.getElementById("categoryInput");
+    const newsCategoryChips = document.getElementById("newsCategoryChips");
+    const quoteCategoryChips = document.getElementById("quoteCategoryChips");
     const headlineInput = document.getElementById("headlineInput");
+    const headlineFieldTitle = document.getElementById("headlineFieldTitle");
     const headlineSizeRange = document.getElementById("headlineSizeRange");
     const headlineSizeVal = document.getElementById("headlineSizeVal");
     const headlineSizeLabel = document.getElementById("headlineSizeLabel");
     const summaryInput = document.getElementById("summaryInput");
+    const summaryFieldTitle = document.getElementById("summaryFieldTitle");
+    const summaryFieldHint = document.getElementById("summaryFieldHint");
     const footerRightInput = document.getElementById("footerRightInput");
     const todayChip = document.getElementById("todayChip");
     const resetBtn = document.getElementById("resetBtn");
@@ -680,8 +707,19 @@
       themeBtns.forEach((btn) =>
         btn.classList.toggle("active", btn.dataset.theme === state.theme)
       );
+      const isQuote = state.format === "text-quote";
       photoSection.classList.toggle("hidden", !isPhotoFormat(state.format));
       statSection.classList.toggle("hidden", state.format !== "text-stat");
+      newsCategoryChips.classList.toggle("hidden", isQuote);
+      quoteCategoryChips.classList.toggle("hidden", !isQuote);
+
+      headlineFieldTitle.textContent = isQuote ? "Quote Text" : "Headline";
+      summaryFieldTitle.textContent = isQuote
+        ? "Author / Attribution (Optional)"
+        : "Short Summary / Detailed Message";
+      summaryFieldHint.textContent = isQuote
+        ? "e.g. Maya Angelou, or leave blank"
+        : "Supports multi-line detailed text";
 
       categoryInput.value = state.category;
       statInput.value = state.statValue;
@@ -699,7 +737,61 @@
       panYVal.textContent = `${state.panY}%`;
     }
 
-    function wrapText(context, text, maxWidth) {
+    function getNumFontFromPlayfair(playfairFont) {
+      const m = playfairFont.match(/(\d+)px/);
+      if (!m) return '600 24px "DM Sans", sans-serif';
+      const px = Math.max(12, Math.round(parseInt(m[1], 10) * 0.9));
+      const weightMatch = playfairFont.match(/\b(400|500|600|700|800|900)\b/);
+      const weight = weightMatch ? weightMatch[1] : "700";
+      return `${weight} ${px}px "DM Sans", sans-serif`;
+    }
+
+    const NUM_RUN_RE = /([\d@&%₹$#]+(?:[.,]\d+)*)/g;
+
+    function measureMixedText(context, text, baseFont, numFont) {
+      if (!numFont || !/[\d@&%₹$#]/.test(text)) {
+        context.font = baseFont;
+        return context.measureText(text).width;
+      }
+      const parts = text.split(NUM_RUN_RE);
+      let total = 0;
+      for (let i = 0; i < parts.length; i++) {
+        if (!parts[i]) continue;
+        context.font = i % 2 === 1 ? numFont : baseFont;
+        total += context.measureText(parts[i]).width;
+      }
+      context.font = baseFont;
+      return total;
+    }
+
+    function drawMixedText(context, text, x, y, baseFont, numFont) {
+      if (!numFont || !/[\d@&%₹$#]/.test(text)) {
+        context.font = baseFont;
+        context.fillText(text, x, y);
+        return;
+      }
+      const align = context.textAlign || "left";
+      const totalW = measureMixedText(context, text, baseFont, numFont);
+      let curX = x;
+      if (align === "center") curX = x - totalW / 2;
+      else if (align === "right") curX = x - totalW;
+
+      const parts = text.split(NUM_RUN_RE);
+      context.save();
+      context.textAlign = "left";
+      for (let i = 0; i < parts.length; i++) {
+        const part = parts[i];
+        if (!part) continue;
+        context.font = i % 2 === 1 ? numFont : baseFont;
+        context.fillText(part, curX, y);
+        curX += context.measureText(part).width;
+      }
+      context.restore();
+      context.font = baseFont;
+    }
+
+    function wrapText(context, text, maxWidth, numFont) {
+      const baseFont = context.font;
       const paragraphs = (text || "").split("\n");
       const lines = [];
       for (const para of paragraphs) {
@@ -711,7 +803,7 @@
         let current = words[0];
         for (let i = 1; i < words.length; i++) {
           const test = current + " " + words[i];
-          if (context.measureText(test).width <= maxWidth) {
+          if (measureMixedText(context, test, baseFont, numFont) <= maxWidth) {
             current = test;
           } else {
             lines.push(current);
@@ -720,6 +812,7 @@
         }
         lines.push(current);
       }
+      context.font = baseFont;
       return lines;
     }
 
@@ -846,10 +939,12 @@
         const hLineH = Math.round(hSize * 1.16);
         cursorY += Math.round(hSize * 0.86) + 22;
         ctx.fillStyle = t.ink;
-        ctx.font = `700 ${hSize}px "Playfair Display", Georgia, serif`;
-        const hLines = wrapText(ctx, state.headline, contentW).slice(0, 4);
+        const hFont = `700 ${hSize}px "Playfair Display", Georgia, serif`;
+        const hNumFont = getNumFontFromPlayfair(hFont);
+        ctx.font = hFont;
+        const hLines = wrapText(ctx, state.headline, contentW, hNumFont).slice(0, 4);
         for (const line of hLines) {
-          ctx.fillText(line, marginX, cursorY);
+          drawMixedText(ctx, line, marginX, cursorY, hFont, hNumFont);
           cursorY += hLineH;
         }
 
@@ -904,8 +999,10 @@
 
         const hSize = Number(state.headlineSize) || 72;
         const hLineH = Math.round(hSize * 1.15);
-        ctx.font = `700 ${hSize}px "Playfair Display", Georgia, serif`;
-        const hLines = wrapText(ctx, state.headline, contentW).slice(0, 4);
+        const hFont = `700 ${hSize}px "Playfair Display", Georgia, serif`;
+        const hNumFont = getNumFontFromPlayfair(hFont);
+        ctx.font = hFont;
+        const hLines = wrapText(ctx, state.headline, contentW, hNumFont).slice(0, 4);
 
         ctx.font = '400 30px "DM Sans", sans-serif';
         const sLines = wrapText(ctx, state.summary, contentW).slice(0, 3);
@@ -932,9 +1029,9 @@
         let cursorY = blockTop + pillH + gapAfterPill + Math.round(hSize * 0.85);
         ctx.textBaseline = "alphabetic";
         ctx.fillStyle = fgInk;
-        ctx.font = `700 ${hSize}px "Playfair Display", Georgia, serif`;
+        ctx.font = hFont;
         for (const line of hLines) {
-          ctx.fillText(line, marginX, cursorY);
+          drawMixedText(ctx, line, marginX, cursorY, hFont, hNumFont);
           cursorY += hLineH;
         }
 
@@ -959,8 +1056,10 @@
       if (state.format === "text-editorial") {
         const hSize = Math.min(96, (Number(state.headlineSize) || 72) + 10);
         const hLineH = Math.round(hSize * 1.16);
-        ctx.font = `700 ${hSize}px "Playfair Display", Georgia, serif`;
-        const hLines = wrapText(ctx, state.headline, contentW).slice(0, 6);
+        const hFont = `700 ${hSize}px "Playfair Display", Georgia, serif`;
+        const hNumFont = getNumFontFromPlayfair(hFont);
+        ctx.font = hFont;
+        const hLines = wrapText(ctx, state.headline, contentW, hNumFont).slice(0, 6);
 
         ctx.font = '400 34px "DM Sans", sans-serif';
         const sLines = wrapText(ctx, state.summary, contentW).slice(0, 4);
@@ -985,9 +1084,9 @@
 
         cursorY += 14 + 26 + Math.round(hSize * 0.85);
         ctx.fillStyle = t.ink;
-        ctx.font = `700 ${hSize}px "Playfair Display", Georgia, serif`;
+        ctx.font = hFont;
         for (const line of hLines) {
-          ctx.fillText(line, marginX, cursorY);
+          drawMixedText(ctx, line, marginX, cursorY, hFont, hNumFont);
           cursorY += hLineH;
         }
 
@@ -1005,18 +1104,22 @@
       if (state.format === "text-stat") {
         const hSize = Math.min(72, Math.max(46, Number(state.headlineSize) || 60));
         const hLineH = Math.round(hSize * 1.16);
-        ctx.font = `700 ${hSize}px "Playfair Display", Georgia, serif`;
-        const hLines = wrapText(ctx, state.headline, contentW).slice(0, 3);
+        const hFont = `700 ${hSize}px "Playfair Display", Georgia, serif`;
+        const hNumFont = getNumFontFromPlayfair(hFont);
+        ctx.font = hFont;
+        const hLines = wrapText(ctx, state.headline, contentW, hNumFont).slice(0, 3);
 
         ctx.font = '400 32px "DM Sans", sans-serif';
         const sLines = wrapText(ctx, state.summary, contentW).slice(0, 3);
 
         const statText = (state.statValue || "100%").trim();
         let statFontSize = 144;
-        ctx.font = `800 ${statFontSize}px "Playfair Display", Georgia, serif`;
-        while (ctx.measureText(statText).width > contentW && statFontSize > 72) {
+        let statFont = `800 ${statFontSize}px "Playfair Display", Georgia, serif`;
+        let statNumFont = getNumFontFromPlayfair(statFont);
+        while (measureMixedText(ctx, statText, statFont, statNumFont) > contentW && statFontSize > 72) {
           statFontSize -= 6;
-          ctx.font = `800 ${statFontSize}px "Playfair Display", Georgia, serif`;
+          statFont = `800 ${statFontSize}px "Playfair Display", Georgia, serif`;
+          statNumFont = getNumFontFromPlayfair(statFont);
         }
 
         const totalBlockH =
@@ -1040,9 +1143,8 @@
 
         // Big Stat Figure
         cursorY += Math.round(statFontSize * 0.86) + 22;
-        ctx.font = `800 ${statFontSize}px "Playfair Display", Georgia, serif`;
         ctx.fillStyle = t.accent;
-        ctx.fillText(statText, marginX, cursorY);
+        drawMixedText(ctx, statText, marginX, cursorY, statFont, statNumFont);
 
         // Hairline divider
         cursorY += 38;
@@ -1056,9 +1158,9 @@
         // Headline
         cursorY += Math.round(hSize * 0.86) + 26;
         ctx.fillStyle = t.ink;
-        ctx.font = `700 ${hSize}px "Playfair Display", Georgia, serif`;
+        ctx.font = hFont;
         for (const line of hLines) {
-          ctx.fillText(line, marginX, cursorY);
+          drawMixedText(ctx, line, marginX, cursorY, hFont, hNumFont);
           cursorY += hLineH;
         }
 
@@ -1100,8 +1202,10 @@
         const innerW = boxW - padX * 2;
         const hSize = Math.min(82, Number(state.headlineSize) || 68);
         const hLineH = Math.round(hSize * 1.18);
-        ctx.font = `700 ${hSize}px "Playfair Display", Georgia, serif`;
-        const hLines = wrapText(ctx, state.headline, innerW).slice(0, 5);
+        const hFont = `700 ${hSize}px "Playfair Display", Georgia, serif`;
+        const hNumFont = getNumFontFromPlayfair(hFont);
+        ctx.font = hFont;
+        const hLines = wrapText(ctx, state.headline, innerW, hNumFont).slice(0, 5);
 
         ctx.font = '400 32px "DM Sans", sans-serif';
         const sLines = wrapText(ctx, state.summary, innerW).slice(0, 4);
@@ -1117,9 +1221,9 @@
 
         ctx.textBaseline = "alphabetic";
         ctx.fillStyle = t.ink;
-        ctx.font = `700 ${hSize}px "Playfair Display", Georgia, serif`;
+        ctx.font = hFont;
         for (const line of hLines) {
-          ctx.fillText(line, boxX + padX, cursorY);
+          drawMixedText(ctx, line, boxX + padX, cursorY, hFont, hNumFont);
           cursorY += hLineH;
         }
 
@@ -1147,10 +1251,12 @@
         const hLineH = Math.round(hSize * 1.15);
         cursorY += Math.round(hSize * 0.86) + 20;
         ctx.fillStyle = t.ink;
-        ctx.font = `700 ${hSize}px "Playfair Display", Georgia, serif`;
-        const hLines = wrapText(ctx, state.headline, contentW).slice(0, 3);
+        const hFont = `700 ${hSize}px "Playfair Display", Georgia, serif`;
+        const hNumFont = getNumFontFromPlayfair(hFont);
+        ctx.font = hFont;
+        const hLines = wrapText(ctx, state.headline, contentW, hNumFont).slice(0, 3);
         for (const line of hLines) {
-          ctx.fillText(line, marginX, cursorY);
+          drawMixedText(ctx, line, marginX, cursorY, hFont, hNumFont);
           cursorY += hLineH;
         }
 
@@ -1186,8 +1292,10 @@
       if (state.format === "text-centered") {
         const hSize = Math.min(92, (Number(state.headlineSize) || 72) + 6);
         const hLineH = Math.round(hSize * 1.18);
-        ctx.font = `700 ${hSize}px "Playfair Display", Georgia, serif`;
-        const hLines = wrapText(ctx, state.headline, contentW - 40).slice(0, 5);
+        const hFont = `700 ${hSize}px "Playfair Display", Georgia, serif`;
+        const hNumFont = getNumFontFromPlayfair(hFont);
+        ctx.font = hFont;
+        const hLines = wrapText(ctx, state.headline, contentW - 40, hNumFont).slice(0, 5);
 
         ctx.font = '400 32px "DM Sans", sans-serif';
         const sLines = wrapText(ctx, state.summary, contentW - 60).slice(0, 4);
@@ -1213,9 +1321,9 @@
 
         cursorY += 26 + Math.round(hSize * 0.86);
         ctx.fillStyle = t.ink;
-        ctx.font = `700 ${hSize}px "Playfair Display", Georgia, serif`;
+        ctx.font = hFont;
         for (const line of hLines) {
-          ctx.fillText(line, CANVAS_W / 2, cursorY);
+          drawMixedText(ctx, line, CANVAS_W / 2, cursorY, hFont, hNumFont);
           cursorY += hLineH;
         }
 
@@ -1262,8 +1370,10 @@
 
         const hSize = Math.min(62, Number(state.headlineSize) || 56);
         const hLineH = Math.round(hSize * 1.16);
-        ctx.font = `700 ${hSize}px "Playfair Display", Georgia, serif`;
-        const hLines = wrapText(ctx, state.headline, rightW).slice(0, 6);
+        const hFont = `700 ${hSize}px "Playfair Display", Georgia, serif`;
+        const hNumFont = getNumFontFromPlayfair(hFont);
+        ctx.font = hFont;
+        const hLines = wrapText(ctx, state.headline, rightW, hNumFont).slice(0, 6);
 
         ctx.font = '400 27px "DM Sans", sans-serif';
         const sLines = wrapText(ctx, state.summary, rightW).slice(0, 8);
@@ -1284,9 +1394,9 @@
 
         cursorY += Math.round(hSize * 0.86) + 18;
         ctx.fillStyle = t.ink;
-        ctx.font = `700 ${hSize}px "Playfair Display", Georgia, serif`;
+        ctx.font = hFont;
         for (const line of hLines) {
-          ctx.fillText(line, rightX, cursorY);
+          drawMixedText(ctx, line, rightX, cursorY, hFont, hNumFont);
           cursorY += hLineH;
         }
 
@@ -1348,10 +1458,12 @@
         let cursorY = frameY + frameH + 22 + 24 + Math.round(hSize * 0.86);
         ctx.textBaseline = "alphabetic";
         ctx.fillStyle = t.ink;
-        ctx.font = `700 ${hSize}px "Playfair Display", Georgia, serif`;
-        const hLines = wrapText(ctx, state.headline, contentW).slice(0, 3);
+        const hFont = `700 ${hSize}px "Playfair Display", Georgia, serif`;
+        const hNumFont = getNumFontFromPlayfair(hFont);
+        ctx.font = hFont;
+        const hLines = wrapText(ctx, state.headline, contentW, hNumFont).slice(0, 3);
         for (const line of hLines) {
-          ctx.fillText(line, marginX, cursorY);
+          drawMixedText(ctx, line, marginX, cursorY, hFont, hNumFont);
           cursorY += hLineH;
         }
 
@@ -1380,10 +1492,12 @@
         const hLineH = Math.round(hSize * 1.15);
         cursorY += Math.round(hSize * 0.86) + 20;
         ctx.fillStyle = t.ink;
-        ctx.font = `700 ${hSize}px "Playfair Display", Georgia, serif`;
-        const hLines = wrapText(ctx, state.headline, contentW).slice(0, 3);
+        const hFont = `700 ${hSize}px "Playfair Display", Georgia, serif`;
+        const hNumFont = getNumFontFromPlayfair(hFont);
+        ctx.font = hFont;
+        const hLines = wrapText(ctx, state.headline, contentW, hNumFont).slice(0, 3);
         for (const line of hLines) {
-          ctx.fillText(line, marginX, cursorY);
+          drawMixedText(ctx, line, marginX, cursorY, hFont, hNumFont);
           cursorY += hLineH;
         }
 
@@ -1430,10 +1544,12 @@
         const hLineH = Math.round(hSize * 1.15);
         cursorY += Math.round(hSize * 0.86) + 20;
         ctx.fillStyle = t.ink;
-        ctx.font = `700 ${hSize}px "Playfair Display", Georgia, serif`;
-        const hLines = wrapText(ctx, state.headline, contentW).slice(0, 2);
+        const hFont = `700 ${hSize}px "Playfair Display", Georgia, serif`;
+        const hNumFont = getNumFontFromPlayfair(hFont);
+        ctx.font = hFont;
+        const hLines = wrapText(ctx, state.headline, contentW, hNumFont).slice(0, 2);
         for (const line of hLines) {
-          ctx.fillText(line, marginX, cursorY);
+          drawMixedText(ctx, line, marginX, cursorY, hFont, hNumFont);
           cursorY += hLineH;
         }
 
@@ -1466,7 +1582,7 @@
 
           // Number badge
           ctx.fillStyle = t.accent;
-          ctx.font = '700 24px "Playfair Display", Georgia, serif';
+          ctx.font = '700 24px "DM Sans", sans-serif';
           ctx.fillText(String(i + 1).padStart(2, "0"), marginX + 24, cursorY + 46);
 
           // Point text
@@ -1480,12 +1596,136 @@
 
           cursorY += cardH + 18;
         }
+        return;
+      }
+
+      // 12. QUOTE CARD (MOTIVATION, WORKPLACE, FAMILY, FRIENDSHIP, ETC.)
+      if (state.format === "text-quote") {
+        const boxX = marginX;
+        const boxY = 204;
+        const boxW = contentW;
+        const boxH = footerRuleY - boxY - 56;
+
+        // Subtle framed card background
+        ctx.fillStyle = t.cardBg;
+        ctx.fillRect(boxX, boxY, boxW, boxH);
+        ctx.strokeStyle = t.softRule;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(boxX, boxY, boxW, boxH);
+
+        // Top accent bar inside card
+        ctx.fillStyle = t.accent;
+        ctx.fillRect(boxX, boxY, boxW, 6);
+
+        const innerW = boxW - 112;
+        const qSize = Math.min(80, Math.max(44, Number(state.headlineSize) || 60));
+        const qLineH = Math.round(qSize * 1.26);
+        const qFont = `700 ${qSize}px "Playfair Display", Georgia, serif`;
+        const qNumFont = getNumFontFromPlayfair(qFont);
+        ctx.font = qFont;
+        const qLines = wrapText(ctx, state.headline, innerW, qNumFont).slice(0, 7);
+
+        const authorRaw = (state.summary || "").trim();
+        const authorText = authorRaw
+          ? authorRaw.startsWith("—") || authorRaw.startsWith("-")
+            ? authorRaw
+            : `— ${authorRaw}`
+          : "";
+        ctx.font = '500 26px "DM Sans", sans-serif';
+        const aLines = authorText ? wrapText(ctx, authorText, innerW).slice(0, 2) : [];
+
+        const catText = (state.category || "QUOTE").toUpperCase();
+        const catGap = 58;
+        const quoteMarkGap = 82;
+        const quoteTextH = qLines.length * qLineH;
+        const authorBlockH = aLines.length ? 48 + aLines.length * 36 : 0;
+        const totalH = catGap + quoteMarkGap + quoteTextH + authorBlockH;
+
+        let cursorY = boxY + Math.max(48, (boxH - totalH) / 2);
+
+        // Category label
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        ctx.fillStyle = t.accent;
+        ctx.font = '700 22px "DM Sans", sans-serif';
+        ctx.fillText(catText, CANVAS_W / 2, cursorY);
+
+        // Decorative opening quotation mark (clear gap below category)
+        cursorY += catGap;
+        ctx.fillStyle = t.accent;
+        ctx.font = '700 96px "Playfair Display", Georgia, serif';
+        ctx.fillText("“", CANVAS_W / 2, cursorY);
+
+        // Quote text in Playfair Display with clean DM Sans lining numbers
+        cursorY += quoteMarkGap;
+        ctx.fillStyle = t.ink;
+        ctx.font = qFont;
+        for (const line of qLines) {
+          if (cursorY + qLineH > boxY + boxH - 96) break;
+          drawMixedText(ctx, line, CANVAS_W / 2, cursorY, qFont, qNumFont);
+          cursorY += qLineH;
+        }
+
+        // Divider + Author attribution
+        if (aLines.length) {
+          cursorY += 18;
+          ctx.strokeStyle = t.softRule;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(CANVAS_W / 2 - 70, cursorY);
+          ctx.lineTo(CANVAS_W / 2 + 70, cursorY);
+          ctx.stroke();
+
+          cursorY += 26;
+          ctx.fillStyle = t.muted;
+          ctx.font = '500 26px "DM Sans", sans-serif';
+          for (const line of aLines) {
+            if (cursorY + 36 > boxY + boxH - 24) break;
+            ctx.fillText(line, CANVAS_W / 2, cursorY);
+            cursorY += 36;
+          }
+        }
       }
     }
 
+    let renderRafId = null;
+    let saveTimerId = null;
+
+    function scheduleRender() {
+      if (renderRafId !== null) return;
+      renderRafId = requestAnimationFrame(() => {
+        renderRafId = null;
+        render();
+      });
+    }
+
+    function flushRender() {
+      if (renderRafId !== null) {
+        cancelAnimationFrame(renderRafId);
+        renderRafId = null;
+        render();
+      }
+    }
+
+    function scheduleSaveState() {
+      if (saveTimerId !== null) clearTimeout(saveTimerId);
+      saveTimerId = setTimeout(() => {
+        saveTimerId = null;
+        saveState();
+      }, 300);
+    }
+
+    window.addEventListener("pagehide", () => {
+      if (saveTimerId !== null) {
+        clearTimeout(saveTimerId);
+        saveTimerId = null;
+        saveState();
+      }
+    });
+
     function updateAndRender() {
-      saveState();
-      render();
+      scheduleSaveState();
+      scheduleRender();
     }
 
     formatTabs.forEach((tab) => {
@@ -1504,23 +1744,55 @@
       });
     });
 
+    function downscaleImageForCanvas(img) {
+      const w = img.naturalWidth || img.width;
+      const h = img.naturalHeight || img.height;
+      const maxSide = Math.max(w, h);
+      if (maxSide <= MAX_IMAGE_DIM) return img;
+
+      const scale = MAX_IMAGE_DIM / maxSide;
+      const offscreen = document.createElement("canvas");
+      offscreen.width = Math.round(w * scale);
+      offscreen.height = Math.round(h * scale);
+      const offCtx = offscreen.getContext("2d");
+      offCtx.imageSmoothingEnabled = true;
+      offCtx.imageSmoothingQuality = "high";
+      offCtx.drawImage(img, 0, 0, offscreen.width, offscreen.height);
+      return offscreen;
+    }
+
+    function applyLoadedImage(img) {
+      uploadedImage = downscaleImageForCanvas(img);
+      state.zoom = 1;
+      state.panX = 0;
+      state.panY = 0;
+      photoControls.classList.remove("hidden");
+      syncControlsToState();
+      updateAndRender();
+    }
+
     function handleImageFile(file) {
       if (!file || !file.type.startsWith("image/")) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
+      if (typeof URL !== "undefined" && URL.createObjectURL) {
+        const objectUrl = URL.createObjectURL(file);
         const img = new Image();
         img.onload = () => {
-          uploadedImage = img;
-          state.zoom = 1;
-          state.panX = 0;
-          state.panY = 0;
-          photoControls.classList.remove("hidden");
-          syncControlsToState();
-          updateAndRender();
+          URL.revokeObjectURL(objectUrl);
+          applyLoadedImage(img);
         };
-        img.src = e.target.result;
-      };
-      reader.readAsDataURL(file);
+        img.onerror = () => {
+          URL.revokeObjectURL(objectUrl);
+        };
+        img.src = objectUrl;
+      } else {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => applyLoadedImage(img);
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
     }
 
     dropzone.addEventListener("click", () => photoInput.click());
@@ -1627,12 +1899,38 @@
     });
 
     downloadBtn.addEventListener("click", () => {
-      render();
-      const link = document.createElement("a");
+      flushRender();
       const dateStr = new Date().toISOString().slice(0, 10);
-      link.download = `thetnscroll-${state.format}-${dateStr}.png`;
-      link.href = canvas.toDataURL("image/png", 1.0);
-      link.click();
+      const filename = `thetnscroll-${state.format}-${dateStr}.png`;
+
+      const triggerDownload = (href, revokeAfter) => {
+        const link = document.createElement("a");
+        link.download = filename;
+        link.href = href;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        if (revokeAfter) {
+          setTimeout(() => URL.revokeObjectURL(href), 10000);
+        }
+      };
+
+      if (canvas.toBlob) {
+        const origLabel = downloadBtn.textContent;
+        downloadBtn.disabled = true;
+        downloadBtn.textContent = "Preparing...";
+        canvas.toBlob((blob) => {
+          downloadBtn.disabled = false;
+          downloadBtn.textContent = origLabel;
+          if (blob) {
+            triggerDownload(URL.createObjectURL(blob), true);
+          } else {
+            triggerDownload(canvas.toDataURL("image/png"), false);
+          }
+        }, "image/png");
+      } else {
+        triggerDownload(canvas.toDataURL("image/png"), false);
+      }
     });
 
     loadSavedState();
