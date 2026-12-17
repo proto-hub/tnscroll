@@ -422,6 +422,9 @@
     <button type="button" class="format-tab" data-format="photo-overlay">
       <span class="tab-tag">Photo 2</span> Full-Bleed Overlay
     </button>
+    <button type="button" class="format-tab" data-format="photo-headline-first">
+      <span class="tab-tag">Photo 3</span> Headline First
+    </button>
     <button type="button" class="format-tab" data-format="text-editorial">
       <span class="tab-tag">Text 1</span> Editorial Brief
     </button>
@@ -430,6 +433,9 @@
     </button>
     <button type="button" class="format-tab" data-format="text-breaking">
       <span class="tab-tag">Text 3</span> Breaking Alert
+    </button>
+    <button type="button" class="format-tab" data-format="text-centered">
+      <span class="tab-tag">Text 4</span> Centered Feature
     </button>
   </nav>
 
@@ -631,7 +637,7 @@
     const downloadBtn = document.getElementById("downloadBtn");
 
     function isPhotoFormat(fmt) {
-      return fmt === "photo-classic" || fmt === "photo-overlay";
+      return fmt === "photo-classic" || fmt === "photo-overlay" || fmt === "photo-headline-first";
     }
 
     function loadSavedState() {
@@ -1075,6 +1081,110 @@
         for (const line of sLines) {
           if (cursorY > boxY + boxH - 36) break;
           ctx.fillText(line, boxX + padX, cursorY);
+          cursorY += 46;
+        }
+        return;
+      }
+
+      // 6. PHOTO 3: HEADLINE FIRST (TEXT TOP, PHOTO BOTTOM)
+      if (state.format === "photo-headline-first") {
+        let cursorY = 204;
+        ctx.textAlign = "left";
+        ctx.textBaseline = "alphabetic";
+        ctx.fillStyle = t.accent;
+        ctx.font = '700 23px "DM Sans", sans-serif';
+        ctx.fillText((state.category || "").toUpperCase(), marginX, cursorY);
+
+        cursorY += 64;
+        const hSize = Math.min(76, Number(state.headlineSize) || 68);
+        const hLineH = Math.round(hSize * 1.15);
+        ctx.fillStyle = t.ink;
+        ctx.font = `700 ${hSize}px "Playfair Display", Georgia, serif`;
+        const hLines = wrapText(ctx, state.headline, contentW).slice(0, 3);
+        for (const line of hLines) {
+          ctx.fillText(line, marginX, cursorY);
+          cursorY += hLineH;
+        }
+
+        cursorY += 10;
+        ctx.fillStyle = t.muted;
+        ctx.font = '400 29px "DM Sans", sans-serif';
+        const sLines = wrapText(ctx, state.summary, contentW).slice(0, 2);
+        for (const line of sLines) {
+          ctx.fillText(line, marginX, cursorY);
+          cursorY += 42;
+        }
+
+        const imgX = marginX;
+        const imgY = Math.max(cursorY + 18, 540);
+        const imgW = contentW;
+        const imgH = Math.max(260, footerRuleY - imgY - 40);
+
+        if (uploadedImage) {
+          drawCoverImage(uploadedImage, imgX, imgY, imgW, imgH);
+        } else {
+          ctx.fillStyle = t.placeholderBg;
+          ctx.fillRect(imgX, imgY, imgW, imgH);
+          ctx.fillStyle = t.placeholderText;
+          ctx.font = '500 24px "DM Sans", sans-serif';
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("UPLOAD PHOTO / IMAGE", imgX + imgW / 2, imgY + imgH / 2);
+        }
+        return;
+      }
+
+      // 7. TEXT 4: CENTERED FEATURE
+      if (state.format === "text-centered") {
+        const hSize = Math.min(92, (Number(state.headlineSize) || 72) + 6);
+        const hLineH = Math.round(hSize * 1.18);
+        ctx.font = `700 ${hSize}px "Playfair Display", Georgia, serif`;
+        const hLines = wrapText(ctx, state.headline, contentW - 40).slice(0, 5);
+
+        ctx.font = '400 32px "DM Sans", sans-serif';
+        const sLines = wrapText(ctx, state.summary, contentW - 60).slice(0, 4);
+
+        const totalBlockH = 88 + hLines.length * hLineH + 56 + sLines.length * 46;
+        const availableTop = 170;
+        let cursorY = availableTop + Math.max(40, (footerRuleY - availableTop - totalBlockH) / 2);
+
+        // Centered category + small burgundy rule
+        ctx.textAlign = "center";
+        ctx.textBaseline = "alphabetic";
+        ctx.fillStyle = t.accent;
+        ctx.font = '700 23px "DM Sans", sans-serif';
+        ctx.fillText((state.category || "").toUpperCase(), CANVAS_W / 2, cursorY);
+
+        cursorY += 24;
+        ctx.strokeStyle = t.accent;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(CANVAS_W / 2 - 48, cursorY);
+        ctx.lineTo(CANVAS_W / 2 + 48, cursorY);
+        ctx.stroke();
+
+        cursorY += 74;
+        ctx.fillStyle = t.ink;
+        ctx.font = `700 ${hSize}px "Playfair Display", Georgia, serif`;
+        for (const line of hLines) {
+          ctx.fillText(line, CANVAS_W / 2, cursorY);
+          cursorY += hLineH;
+        }
+
+        cursorY += 16;
+        ctx.strokeStyle = t.softRule;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(CANVAS_W / 2 - 140, cursorY);
+        ctx.lineTo(CANVAS_W / 2 + 140, cursorY);
+        ctx.stroke();
+
+        cursorY += 50;
+        ctx.fillStyle = t.muted;
+        ctx.font = '400 32px "DM Sans", sans-serif';
+        for (const line of sLines) {
+          if (cursorY > footerRuleY - 28) break;
+          ctx.fillText(line, CANVAS_W / 2, cursorY);
           cursorY += 46;
         }
       }
